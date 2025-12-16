@@ -1,0 +1,134 @@
+# RG Cinemas Voice Agent - API Test File
+# Use with VS Code REST Client extension (humao.rest-client)
+
+@baseUrl = http://localhost:8000
+@contentType = application/json
+
+### Health Check
+GET {{baseUrl}}/health
+
+### Root Endpoint
+GET {{baseUrl}}/
+
+### List Movies
+GET {{baseUrl}}/api/v1/movies
+
+### List Movies by City
+GET {{baseUrl}}/api/v1/movies?city=Chennai
+
+### List Cities
+GET {{baseUrl}}/api/v1/cities
+
+### List Showtimes
+GET {{baseUrl}}/api/v1/showtimes
+
+### List Seat Categories
+GET {{baseUrl}}/api/v1/seat-categories
+
+### List Payment Methods
+GET {{baseUrl}}/api/v1/payment-methods
+
+### ============================================
+### Session Flow Tests
+### ============================================
+
+### Start New Session
+# @name startSession
+POST {{baseUrl}}/api/v1/session/start
+Content-Type: {{contentType}}
+
+### Get Session ID from previous response
+@sessionId = {{startSession.response.body.session_id}}
+
+### Send Message - Movie Selection
+POST {{baseUrl}}/api/v1/session/{{sessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": "I want to book tickets for Animal in Chennai"
+}
+
+### Send Message - Date Selection
+POST {{baseUrl}}/api/v1/session/{{sessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": "Tomorrow evening please"
+}
+
+### Send Message - Ticket Count
+POST {{baseUrl}}/api/v1/session/{{sessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": "2 tickets"
+}
+
+### Send Message - Seat Category
+POST {{baseUrl}}/api/v1/session/{{sessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": "Platinum"
+}
+
+### Send Message - Payment Method
+POST {{baseUrl}}/api/v1/session/{{sessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": "UPI"
+}
+
+### Send Message - Confirmation
+POST {{baseUrl}}/api/v1/session/{{sessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": "Yes, confirm"
+}
+
+### Get Session Status
+GET {{baseUrl}}/api/v1/session/{{sessionId}}
+
+### End Session
+DELETE {{baseUrl}}/api/v1/session/{{sessionId}}
+
+### ============================================
+### Quick Booking Test (Single Request)
+### ============================================
+
+### Start Fresh Session
+# @name quickSession
+POST {{baseUrl}}/api/v1/session/start
+Content-Type: {{contentType}}
+
+@quickSessionId = {{quickSession.response.body.session_id}}
+
+### Complete booking in one message
+POST {{baseUrl}}/api/v1/session/{{quickSessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": "Book 2 platinum tickets for Salaar in Bengaluru tomorrow evening, pay by card"
+}
+
+### ============================================
+### Error Handling Tests
+### ============================================
+
+### Invalid Session
+POST {{baseUrl}}/api/v1/session/invalid-session-id/message
+Content-Type: {{contentType}}
+
+{
+    "text": "Hello"
+}
+
+### Empty Message
+POST {{baseUrl}}/api/v1/session/{{sessionId}}/message
+Content-Type: {{contentType}}
+
+{
+    "text": ""
+}
